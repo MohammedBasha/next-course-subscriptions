@@ -1,10 +1,10 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
+import Stripe from "stripe";
+import { Resend } from "resend";
 import { Webhook } from "svix";
 import { WebhookEvent } from "@clerk/nextjs/server";
 import { api } from "./_generated/api";
-import stripe from "../src/lib/stripe";
-import resend from "../src/lib/resend";
 import WelcomeEmail from "../src/emails/WelcomeEmail";
 
 const http = httpRouter();
@@ -50,6 +50,12 @@ const clerkWebhook = httpAction(async (ctx, request) => {
         const name = `${first_name || ""} ${last_name || ""}`.trim();
 
         try {
+            const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+            if (!stripeSecretKey) {
+                throw new Error("Missing STRIPE_SECRET_KEY environment variable");
+            }
+
+            const stripe = new Stripe(stripeSecretKey);
             const customer = await stripe.customers.create({
                 email,
                 name,
@@ -64,6 +70,12 @@ const clerkWebhook = httpAction(async (ctx, request) => {
             });
 
             if (process.env.NODE_ENV === "development") {
+                const resendApiKey = process.env.RESEND_API_KEY;
+                if (!resendApiKey) {
+                    throw new Error("Missing RESEND_API_KEY environment variable");
+                }
+
+                const resend = new Resend(resendApiKey);
                 await resend.emails.send({
                     from: "MasterClass <onboarding@resend.dev>",
                     to: email,
