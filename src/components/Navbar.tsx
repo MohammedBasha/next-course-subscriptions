@@ -13,6 +13,7 @@ import {
     ZapIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Button } from "./ui/button";
 
 const Navbar = () => {
@@ -42,49 +43,59 @@ const Navbar = () => {
                     <span className="hidden sm:inline">Pro</span>
                 </Link>
 
-                <Show when="signed-in">
-                    <Link href={"/billing"}>
-                        <Button
-                            variant={"outline"}
-                            size={"sm"}
-                            className="flex items-center gap-2 text-black"
-                        >
-                            <CreditCardIcon className="size-4" />
-                            <span className="hidden sm:inline">Billing</span>
-                        </Button>
-                    </Link>
-                </Show>
+                <Suspense
+                    fallback={
+                        <div className="h-9 w-20 sm:w-56" aria-hidden="true" />
+                    }
+                >
+                    <Show when="signed-in">
+                        <Link href={"/billing"}>
+                            <Button
+                                variant={"outline"}
+                                size={"sm"}
+                                className="flex items-center gap-2 text-black"
+                            >
+                                <CreditCardIcon className="size-4" />
+                                <span className="hidden sm:inline">
+                                    Billing
+                                </span>
+                            </Button>
+                        </Link>
+                    </Show>
 
-                <Show when="signed-in">
-                    <UserButton />
-                </Show>
+                    <Show when="signed-in">
+                        <UserButton />
+                    </Show>
 
-                <Show when="signed-in">
-                    <SignOutButton>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="hidden sm:flex items-center gap-2 text-black"
-                        >
-                            <LogOutIcon className="h-4 w-4" />
-                            <span className="hidden sm:inline">Log out</span>
-                        </Button>
-                    </SignOutButton>
-                </Show>
+                    <Show when="signed-in">
+                        <SignOutButton>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="hidden sm:flex items-center gap-2 text-black"
+                            >
+                                <LogOutIcon className="h-4 w-4" />
+                                <span className="hidden sm:inline">
+                                    Log out
+                                </span>
+                            </Button>
+                        </SignOutButton>
+                    </Show>
 
-                <Show when="signed-out">
-                    <SignInButton mode="modal">
-                        <Button variant="outline" size="sm">
-                            Log in
-                        </Button>
-                    </SignInButton>
-                </Show>
+                    <Show when="signed-out">
+                        <SignInButton mode="modal">
+                            <Button variant="outline" size="sm">
+                                Log in
+                            </Button>
+                        </SignInButton>
+                    </Show>
 
-                <Show when="signed-out">
-                    <SignUpButton mode="modal">
-                        <Button size={"sm"}>Sign Up</Button>
-                    </SignUpButton>
-                </Show>
+                    <Show when="signed-out">
+                        <SignUpButton mode="modal">
+                            <Button size={"sm"}>Sign Up</Button>
+                        </SignUpButton>
+                    </Show>
+                </Suspense>
             </div>
         </nav>
     );

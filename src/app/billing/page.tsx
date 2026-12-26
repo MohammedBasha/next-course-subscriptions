@@ -46,10 +46,10 @@ const BillingPage = () => {
             const { url } = await response.json();
             if (url) window.location.href = url;
             else throw new Error("Failed to create billing portal");
-        } catch (error: any) {
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "";
             toast.error(
-                error.message ||
-                    "Something went wrong. Please try again later.",
+                message || "Something went wrong. Please try again later.",
             );
         } finally {
             setIsLoading(false);

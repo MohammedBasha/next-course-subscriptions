@@ -52,7 +52,9 @@ const clerkWebhook = httpAction(async (ctx, request) => {
         try {
             const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
             if (!stripeSecretKey) {
-                throw new Error("Missing STRIPE_SECRET_KEY environment variable");
+                throw new Error(
+                    "Missing STRIPE_SECRET_KEY environment variable",
+                );
             }
 
             const stripe = new Stripe(stripeSecretKey);
@@ -72,7 +74,9 @@ const clerkWebhook = httpAction(async (ctx, request) => {
             if (process.env.NODE_ENV === "development") {
                 const resendApiKey = process.env.RESEND_API_KEY;
                 if (!resendApiKey) {
-                    throw new Error("Missing RESEND_API_KEY environment variable");
+                    throw new Error(
+                        "Missing RESEND_API_KEY environment variable",
+                    );
                 }
 
                 const resend = new Resend(resendApiKey);

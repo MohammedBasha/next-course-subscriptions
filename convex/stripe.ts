@@ -38,7 +38,6 @@ export const createCheckoutSession = action({
 
         const session = await stripe.checkout.sessions.create({
             customer: user.stripeCustomerId,
-            payment_method_types: ["card"],
             line_items: [
                 {
                     price_data: {
