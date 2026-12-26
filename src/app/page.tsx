@@ -15,11 +15,9 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowRight } from "lucide-react";
 import PurchaseButton from "@/components/PurchaseButton";
 import { Suspense } from "react";
+import { io } from "next/cache";
 
-export default async function Home() {
-    const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
-    const courses = await convex.query(api.courses.getCourses);
-
+export default function Home() {
     return (
         <div className="flex flex-col min-h-screen">
             <main className="flex-grow container mx-auto px-4 py-16">
@@ -33,61 +31,18 @@ export default async function Home() {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-                    {courses.slice(0, 3).map((course) => (
-                        <Card key={course._id} className="flex flex-col">
-                            <Link
-                                href={`/courses/${course._id}`}
-                                className="cursor-pointer"
-                            >
-                                <CardHeader>
-                                    <Image
-                                        src={course.imageUrl}
-                                        alt={course.title}
-                                        width={640}
-                                        height={360}
-                                        className="rounded-md object-cover"
-                                    />
-                                </CardHeader>
-                                <CardContent className="flex-grow">
-                                    <CardTitle className="text-xl mb-2 hover:underline">
-                                        {course.title}
-                                    </CardTitle>
-                                </CardContent>
-                            </Link>
-
-                            <CardFooter className="flex justify-between items-center">
-                                <Badge
-                                    variant="default"
-                                    className="text-lg px-3 py-1"
-                                >
-                                    ${course.price.toFixed(2)}
-                                </Badge>
-
-                                <Suspense
-                                    fallback={
-                                        <div
-                                            className="h-10 w-24"
-                                            aria-hidden="true"
-                                        />
-                                    }
-                                >
-                                    <Show when="signed-in">
-                                        <PurchaseButton courseId={course._id} />
-                                    </Show>
-
-                                    <Show when="signed-out">
-                                        <SignInButton mode="modal">
-                                            <Button variant={"outline"}>
-                                                Enroll Now
-                                            </Button>
-                                        </SignInButton>
-                                    </Show>
-                                </Suspense>
-                            </CardFooter>
-                        </Card>
-                    ))}
-                </div>
+                <Suspense
+                    fallback={
+                        <p
+                            className="mb-16 text-center text-muted-foreground"
+                            aria-live="polite"
+                        >
+                            Loading featured courses...
+                        </p>
+                    }
+                >
+                    <FeaturedCourses />
+                </Suspense>
 
                 <div className="text-center">
                     <Link href="/pro">
@@ -101,6 +56,70 @@ export default async function Home() {
                     </Link>
                 </div>
             </main>
+        </div>
+    );
+}
+
+async function FeaturedCourses() {
+    await io();
+    const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+    const courses = await convex.query(api.courses.getCourses);
+
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            {courses.slice(0, 3).map((course) => (
+                <Card key={course._id} className="flex flex-col">
+                    <Link
+                        href={`/courses/${course._id}`}
+                        className="cursor-pointer"
+                    >
+                        <CardHeader>
+                            <Image
+                                src={course.imageUrl}
+                                alt={course.title}
+                                width={640}
+                                height={360}
+                                className="rounded-md object-cover"
+                            />
+                        </CardHeader>
+                        <CardContent className="flex-grow">
+                            <CardTitle className="text-xl mb-2 hover:underline">
+                                {course.title}
+                            </CardTitle>
+                        </CardContent>
+                    </Link>
+
+                    <CardFooter className="flex justify-between items-center">
+                        <Badge
+                            variant="default"
+                            className="text-lg px-3 py-1"
+                        >
+                            ${course.price.toFixed(2)}
+                        </Badge>
+
+                        <Suspense
+                            fallback={
+                                <div
+                                    className="h-10 w-24"
+                                    aria-hidden="true"
+                                />
+                            }
+                        >
+                            <Show when="signed-in">
+                                <PurchaseButton courseId={course._id} />
+                            </Show>
+
+                            <Show when="signed-out">
+                                <SignInButton mode="modal">
+                                    <Button variant={"outline"}>
+                                        Enroll Now
+                                    </Button>
+                                </SignInButton>
+                            </Show>
+                        </Suspense>
+                    </CardFooter>
+                </Card>
+            ))}
         </div>
     );
 }
